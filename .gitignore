@@ -1,4 +1,8 @@
 node_modules
-package-lock.json
+dist
+.vercel
 .env
-firebase.json
+uploads
+*.serviceAccount.json
+.env*
+!.env.example

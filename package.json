@@ -1,23 +1,27 @@
 {
-  "name": "cdn-uploader",
-  "version": "1.0.0",
-  "description": "cdn uploader for everyone use",
-  "main": "server.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
-  },
-  "keywords": [],
-  "author": "Romi Muharom",
+  "name": "file-uploader",
+  "version": "2.0.0",
+  "description": "A small, typed file upload API: send a file, get an unguessable link back. Local disk or Firebase Storage.",
+  "type": "module",
   "license": "MIT",
+  "author": "Romi Muharom",
+  "scripts": {
+    "dev": "tsx watch src/local.ts",
+    "start": "tsx src/local.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
   "dependencies": {
-    "date-fns": "^4.1.0",
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2",
-    "firebase-admin": "^12.5.0",
-    "fs": "^0.0.1-security",
-    "mime-types": "^2.1.35",
-    "multer": "^1.4.5-lts.1",
-    "path": "^0.12.7"
-  }
+    "@hono/node-server": "^1.14.0",
+    "hono": "^4.7.0"
+  },
+  "optionalDependencies": {
+    "firebase-admin": "^13.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0"
+  },
+  "engines": { "node": "24.x" }
 }
