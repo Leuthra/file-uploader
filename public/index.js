@@ -1,16 +1,4 @@
 document.addEventListener("DOMContentLoaded", async () => {
-  try {
-    const response = await fetch("https://freeipapi.com/api/json");
-    const data = await response.json();
-    document.getElementById("ipAddress").textContent = data.ipAddress;
-    document.getElementById("country").textContent = data.countryName;
-    document.getElementById("region").textContent = data.regionName;
-    document.getElementById("zipCode").textContent = data.zipCode;
-    document.getElementById("languages").textContent = data.language;
-    document.getElementById("timeZone").textContent = data.timeZone;
-  } catch (error) {
-    console.error("Error fetching user data:", error);
-  }
   loadHistory();
   document.getElementById("currentYear").textContent = new Date().getFullYear();
   fetchFileInfo();
@@ -64,8 +52,18 @@ function showWelcomePopup() {
   document.body.appendChild(popupContainer);
 }
 
+/** The owner's upload token, asked once and kept in this browser. */
+function authHeaders() {
+  let token = localStorage.getItem("uploadToken");
+  if (!token) {
+    token = prompt("Upload token") || "";
+    if (token) localStorage.setItem("uploadToken", token);
+  }
+  return { Authorization: `Bearer ${token}` };
+}
+
 function fetchFileInfo() {
-  fetch("/files")
+  fetch("/files", { headers: authHeaders() })
     .then((response) => response.json())
     .then((data) => {
       document.getElementById("totalFiles").textContent = data.totalFiles;
@@ -135,9 +133,14 @@ document.getElementById("uploadForm").addEventListener("submit", function (e) {
 
   fetch("/upload", {
     method: "POST",
+    headers: authHeaders(),
     body: formData,
   })
-    .then((response) => response.json())
+    .then((response) => {
+      if (response.status === 401) localStorage.removeItem("uploadToken");
+      if (!response.ok) throw new Error(response.status);
+      return response.json();
+    })
     .then((data) => {
       uploadButton.innerHTML = "Refresh";
       uploadButton.disabled = false;
@@ -205,7 +208,7 @@ function saveToLocalStorage(url) {
 }
 
 function loadHistory() {
-  fetch("/history")
+  fetch("/history", { headers: authHeaders() })
     .then((response) => response.json())
     .then((data) => {
       const historyContainer = document.getElementById("history");
@@ -243,14 +246,4 @@ function showPopup(message, type = "error") {
   }, 3000);
 }
 
-function fetchStats() {
-  fetch("/files")
-    .then((response) => response.json())
-    .then((data) => {
-      document.getElementById("totalFiles").textContent = data.totalFiles;
-      document.getElementById("totalSize").textContent = data.totalSize;
-    })
-    .catch((error) => console.error("Error fetching stats:", error));
-}
 
-setInterval(fetchStats, 5000);

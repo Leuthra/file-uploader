@@ -1,9 +1,11 @@
+const crypto = require("crypto");
 const { Readable } = require("stream");
 const { format } = require("date-fns");
 const path = require("path");
 
 function generateRandomString() {
-  return Math.random().toString(36).substring(2, 8);
+  // Unguessable: a file link is only known to whoever was given it.
+  return crypto.randomBytes(16).toString("hex");
 }
 
 function bufferToStream(buffer) {

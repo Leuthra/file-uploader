@@ -1,15 +1,12 @@
 const fs = require("fs");
 const path = require("path");
 const bucket = require("../config/firebase.js");
-const { formatDate } = require("../utils/helpers.js");
+const { formatDate, generateRandomString } = require("../utils/helpers.js");
 const PublicUrl = process.env.PUBLIC_URL || "http://localhost:3000";
 const uploadDirectory = path.join(__dirname, "..", "uploads");
 const author = "Romi Muharom";
 const status = "success";
 
-if (!bucket) {
-  return res.status(500).send({ error: "Firebase storage not initialized" });
-}
 
 async function uploadFile(req, res) {
   if (!req.file) {
@@ -17,7 +14,8 @@ async function uploadFile(req, res) {
   }
 
   if (process.env.STORAGE === "firebase") {
-    const blob = bucket.file(req.file.originalname);
+    // A random name: an upload can never replace an existing file.
+    const blob = bucket.file(generateRandomString() + path.extname(req.file.originalname).toLowerCase());
     const blobStream = blob.createWriteStream({
       metadata: {
         contentType: req.file.mimetype,
@@ -33,7 +31,7 @@ async function uploadFile(req, res) {
       const publicUrl = `${PublicUrl}/file/${blob.name}`;
       res.send({
         Developer: author,
-        file_name: req.file.originalname,
+        file_name: blob.name,
         file_size: (req.file.size / 1024).toFixed(2) + " KB",
         url_response: publicUrl,
       });
